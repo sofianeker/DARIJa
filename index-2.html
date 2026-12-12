@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حجز النقاط بالصوت — الدارجة الجزائرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1b262c;
+      --muted: #5f6f79;
+      --border: #dfe6e9;
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --active-bg: #e6f7f5;
+      --active-cell: #ccfbf1;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --active-bg: #134e4a;
+      --active-cell: #115e59;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: 14px;
+      transition: background 0.25s, color 0.25s;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .brand p { font-size: 0.85rem; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    select, input[type="text"] {
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); }
+
+    button, .file-btn {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, background 0.2s;
+    }
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline, .file-btn { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover, .file-btn:hover { background: var(--bg); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Class Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Voice Hero */
+    .voice-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .col-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+    }
+    .col-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .col-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .current-target {
+      width: 100%;
+      background: var(--active-bg);
+      border: 2px solid var(--primary);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .current-meta {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .current-name {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 4px 0;
+    }
+    .current-col-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .current-heard {
+      font-size: 0.94rem;
+      color: var(--primary);
+      font-weight: 700;
+      min-height: 24px;
+    }
+
+    .btn-mic-big {
+      background: var(--primary);
+      color: #fff;
+      padding: 15px 34px;
+      font-size: 1.1rem;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(15, 118, 110, 0.3);
+    }
+    .btn-mic-big.recording {
+      background: var(--danger);
+      animation: pulse 1.3s infinite;
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .voice-hints {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hint-pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* Table */
+    .table-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 0.92rem;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+      z-index: 2;
+    }
+    tr.active-row {
+      background: var(--active-bg);
+    }
+    td.active-cell {
+      background: var(--active-cell);
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
+    td input.grade-input {
+      width: 78px;
+      padding: 5px 6px;
+      text-align: center;
+      font-weight: 800;
+      direction: ltr;
+      border-radius: 8px;
+    }
+    td input.obs-input {
+      width: 120px;
+      padding: 5px 8px;
+      font-size: 0.86rem;
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: var(--card);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 999;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🎙️ حجز نقاط الفصل الثالث بالصوت</h1>
+        <p id="sheetTitleDisplay">متوسطة عمارة رابح (البليدة) — انتقال تلقائي بالدارجة الجزائرية</p>
+      </div>
+      <div class="header-actions">
+        <label class="file-btn">
+          📂 فتح ملف Excel آخر (.xlsx)
+          <input type="file" id="xlsxInput" accept=".xlsx,.xls" style="display:none;" />
+        </label>
+        <select id="langSelect" title="لغة الالتقاط">
+          <option value="ar-DZ" selected>الجزائر (ar-DZ)</option>
+          <option value="ar-SA">العربية (ar-SA)</option>
+          <option value="fr-FR">الفرنسية (fr-FR)</option>
+        </select>
+        <button id="themeBtn" class="btn-outline" type="button">🌙 ليلي</button>
+      </div>
+    </header>
+
+    <!-- Class Tabs -->
+    <section class="card">
+      <div class="tabs" id="classTabs"></div>
+    </section>
+
+    <!-- Voice Control Hero -->
+    <section class="card voice-hero">
+      <div class="mode-bar">
+        <div class="col-pills" id="colPills">
+          <button type="button" class="col-pill active" data-col="c01">معدل تقويم النشاطات /20</button>
+          <button type="button" class="col-pill" data-col="c04">الفرض /20</button>
+          <button type="button" class="col-pill" data-col="c09">الإختبار /20</button>
+        </div>
+        <select id="advanceMode" title="طريقة الانتقال التلقائي">
+          <option value="vertical" selected>⬇️ انتقال عمودي (نفس العمود ← التلميذ التالي)</option>
+          <option value="horizontal">⬅️ انتقال أفقي (تقويم ← فرض ← اختبار ← التلميذ التالي)</option>
+        </select>
+      </div>
+
+      <div class="current-target">
+        <div class="current-meta">
+          <span id="currentPosLabel">التلميذ 1 من 41</span>
+          <span id="progressLabel">المحجوز في هذا العمود: 0 / 41</span>
+        </div>
+        <div class="current-name" id="currentNameDisplay">—</div>
+        <div><span class="current-col-badge" id="currentColBadge">معدل تقويم النشاطات /20</span></div>
+        <div class="current-heard" id="liveHeard">اضغط على الميكروفون وابدأ بنطق النقاط (مثال: ربعطاش ونص، ثمنية غير ربع)...</div>
+      </div>
+
+      <button id="micBtn" class="btn-mic-big" type="button">🎙️ ابدأ حجز النقاط بالصوت</button>
+
+      <div class="voice-hints">
+        <span class="hint-pill">🗣️ <b>ربعطاش ونص</b> ← 14.5</span>
+        <span class="hint-pill">🗣️ <b>ثمنية غير ربع</b> ← 7.75</span>
+        <span class="hint-pill">🗣️ <b>عشرة وربع</b> ← 10.25</span>
+        <span class="hint-pill">⏭️ قول <b>"غائب"</b> أو <b>"تخطي"</b></span>
+        <span class="hint-pill">↩️ قول <b>"ارجع"</b> لتصحيح السابق</span>
+        <span class="hint-pill">⏹️ قول <b>"توقف"</b> أو <b>"حبس"</b></span>
+      </div>
+    </section>
+
+    <!-- Students Table -->
+    <section class="card">
+      <div class="table-header">
+        <strong style="font-size:1.02rem;">📋 قائمة التلاميذ (اضغط على أي خانة للبدء منها)</strong>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="autoObsBtn" class="btn-outline" type="button">✨ ملء التقديرات تلقائياً</button>
+          <button id="copyColBtn" class="btn-outline" type="button">📋 نسخ العمود الحالي لـ Excel</button>
+          <button id="exportXlsxBtn" class="btn-primary" type="button">📥 تحميل ملف Excel (.xlsx) كاملاً</button>
+          <button id="resetSheetBtn" class="btn-danger" type="button">🗑️ مسح نقاط هذا الفوج</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;">#</th>
+              <th>اللقب والاسم</th>
+              <th style="width:110px;">تقويم النشاطات /20</th>
+              <th style="width:100px;">الفرض /20</th>
+              <th style="width:100px;">الإختبار /20</th>
+              <th style="width:130px;">التقديرات</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Pre-loaded Official Sheets from "ضاية بلقاسم-الفصل الثالث.xlsx"
+    // =========================================================================
+    const DEFAULT_SHEETS = [{"sheetName": "2100002", "label": "1م2 — ت. إسلامية", "title": "وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    2 مادة : التربية الإسلامية", "headerRows": [["الجمهورية الجزائرية الديمقراطية الشعبية", "", "", "", "", "", "", ""], ["وزارة التربية الوطنية", "", "", "", "", "", "", ""], ["مديرية التربية لولاية البليدة", "", "", "", "", "", "", ""], ["متوسطة عمارة رابح (البليدة)", "", "", "", "", "", "", ""], ["وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    2 مادة : التربية الإسلامية", "", "", "", "", "", "", ""], ["2100002", "20253", "05", "09012018", "", "", "", ""], ["matricule", "nom", "prenom", "date_n", "01", "04", "09", "obs"], ["رقم التعريف", "اللقب", "الاسم", "تاريخ الميلاد", "معدل تقويم النشاطات /20", "الفرض /20", "الإختبار /20", "التقديرات"]], "students": [{"matricule": "1101409011184300", "nom": "أوسال", "prenom": "ياسمين", "date_n": "2014-10-24", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010577300", "nom": "الحطاح", "prenom": "أية", "date_n": "2013-06-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409040020600", "nom": "العيادي", "prenom": "أنس", "date_n": "2014-04-06", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010982200", "nom": "بلعباس", "prenom": "محمد", "date_n": "2013-09-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010980400", "nom": "بن التومي", "prenom": "محمد عيسى", "date_n": "2012-09-17", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309040070800", "nom": "بن عاشور", "prenom": "ريتاج", "date_n": "2013-10-19", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010004400", "nom": "بن عبد الرحمان", "prenom": "اية جازية", "date_n": "2013-01-01", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011212500", "nom": "بن قفة", "prenom": "أحمد", "date_n": "2014-11-01", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1301409011441700", "nom": "بن قوفة", "prenom": "الاء", "date_n": "2014-12-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001244040048700", "nom": "بوثلجة", "prenom": "انس", "date_n": "2012-02-03", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209050008200", "nom": "تبرور", "prenom": "المحجوب", "date_n": "2012-01-18", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1301409011367900", "nom": "تيتري", "prenom": "شيماء", "date_n": "2014-12-10", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011180800", "nom": "تيزار", "prenom": "معين", "date_n": "2014-10-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011194700", "nom": "جرو", "prenom": "ساجدة", "date_n": "2014-10-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409040004300", "nom": "جواط", "prenom": "حواء", "date_n": "2014-01-24", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010005400", "nom": "حمادي", "prenom": "يوسف", "date_n": "2014-01-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209040072000", "nom": "حمديني", "prenom": "رؤية", "date_n": "2012-10-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011042700", "nom": "خرموش", "prenom": "محمد أمين", "date_n": "2014-09-19", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309050104300", "nom": "رتيم", "prenom": "أبوبكر الصديق", "date_n": "2013-08-17", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001109011000300", "nom": "رحماني", "prenom": "محمد", "date_n": "2011-10-01", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010820000", "nom": "ريغي", "prenom": "إبراهيم هيثم", "date_n": "2014-07-31", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101426010890800", "nom": "زيتوني", "prenom": "رزان", "date_n": "2014-11-29", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409040053800", "nom": "سالمي", "prenom": "اميرة", "date_n": "2014-09-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209011037800", "nom": "شاطر", "prenom": "محمد", "date_n": "2012-10-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409050151400", "nom": "صالح", "prenom": "دعاء", "date_n": "2014-11-18", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011431400", "nom": "طاهر", "prenom": "عائشة", "date_n": "2014-12-28", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209010528800", "nom": "طيبي", "prenom": "اية", "date_n": "2012-05-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010808500", "nom": "عبد السلام", "prenom": "محمد يعقوب", "date_n": "2014-07-26", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011070400", "nom": "عبو", "prenom": "أحمد", "date_n": "2014-09-26", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409050119400", "nom": "عبو", "prenom": "شهرزاد", "date_n": "2014-09-10", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011147200", "nom": "عسلمي", "prenom": "تسنيم", "date_n": "2014-10-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011322800", "nom": "عمي", "prenom": "ريناد إلين", "date_n": "2014-11-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010410500", "nom": "قبال", "prenom": "سيف الإسلام", "date_n": "2012-04-24", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010252000", "nom": "قشيش", "prenom": "سيدعلي", "date_n": "2014-03-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409040017200", "nom": "قويزي", "prenom": "فاطمة", "date_n": "2014-03-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010375900", "nom": "لغواطي", "prenom": "محمد أمين", "date_n": "2014-04-05", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409050007300", "nom": "مبرك", "prenom": "ساجد وائل", "date_n": "2014-01-19", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409050107500", "nom": "مدافري", "prenom": "آية", "date_n": "2014-08-19", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001017210062500", "nom": "مداني", "prenom": "زكريا", "date_n": "2010-03-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010222200", "nom": "هاجر", "prenom": "لمين", "date_n": "2013-03-10", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010688300", "nom": "يعقوبي", "prenom": "عبد الرحيم", "date_n": "2014-06-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}]}, {"sheetName": "2100003", "label": "1م3 — لغة عربية", "title": "وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    3 مادة : اللغة العربية", "headerRows": [["الجمهورية الجزائرية الديمقراطية الشعبية", "", "", "", "", "", "", ""], ["وزارة التربية الوطنية", "", "", "", "", "", "", ""], ["مديرية التربية لولاية البليدة", "", "", "", "", "", "", ""], ["متوسطة عمارة رابح (البليدة)", "", "", "", "", "", "", ""], ["وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    3 مادة : اللغة العربية", "", "", "", "", "", "", ""], ["2100003", "20253", "01", "09012018", "", "", "", ""], ["matricule", "nom", "prenom", "date_n", "01", "04", "09", "obs"], ["رقم التعريف", "اللقب", "الاسم", "تاريخ الميلاد", "معدل تقويم النشاطات /20", "الفرض /20", "الإختبار /20", "التقديرات"]], "students": [{"matricule": "1001409040038000", "nom": "برحماني", "prenom": "يعقوب", "date_n": "2014-07-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001109010962500", "nom": "بركان", "prenom": "محمد أمين", "date_n": "2011-09-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409050020500", "nom": "بركاني", "prenom": "رانية", "date_n": "2014-02-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409050050000", "nom": "بركاني", "prenom": "عبد الباسط", "date_n": "2014-04-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010047500", "nom": "بركاني", "prenom": "يوسف", "date_n": "2014-01-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010420500", "nom": "بركاني", "prenom": "يوسف", "date_n": "2012-04-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409040047200", "nom": "بطين", "prenom": "نسيم", "date_n": "2014-08-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409050160800", "nom": "بلعسية", "prenom": "فارس", "date_n": "2014-12-11", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001444040032400", "nom": "بلعسية", "prenom": "مؤيد حمزة", "date_n": "2014-01-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011230500", "nom": "بلعسية", "prenom": "محمد فيصل", "date_n": "2014-11-05", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209010436900", "nom": "بلمصطفاوي", "prenom": "رتاج", "date_n": "2012-05-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010740800", "nom": "بن مرارة", "prenom": "هيثم", "date_n": "2014-07-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001426010220000", "nom": "بهيليل", "prenom": "فتحي", "date_n": "2014-03-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011403700", "nom": "بوكداس", "prenom": "بشرى", "date_n": "2014-12-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209010144400", "nom": "تناح", "prenom": "هاجر", "date_n": "2012-11-16", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001317040278200", "nom": "تومي", "prenom": "محمد", "date_n": "2013-10-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001416130573300", "nom": "جلابي", "prenom": "محمد أنس", "date_n": "2014-08-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011273300", "nom": "حمادو", "prenom": "رتاج", "date_n": "2014-11-16", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011218900", "nom": "خان", "prenom": "آية", "date_n": "2014-11-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409120053100", "nom": "خفي", "prenom": "نوال", "date_n": "2014-06-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011411300", "nom": "خلافلية", "prenom": "عبد الرزاق", "date_n": "2014-12-22", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209050154000", "nom": "دباح", "prenom": "عثمان", "date_n": "2012-11-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010635800", "nom": "رزيق", "prenom": "نهاد", "date_n": "2013-07-10", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011402800", "nom": "زبار", "prenom": "ايناس", "date_n": "2014-12-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001109010928900", "nom": "سالمي", "prenom": "توفيق", "date_n": "2011-09-11", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010637300", "nom": "سعدات", "prenom": "أسماء", "date_n": "2014-06-18", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309011042900", "nom": "شويشي", "prenom": "عبد الفتاح", "date_n": "2013-10-16", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409020009600", "nom": "صادفي", "prenom": "ياسر", "date_n": "2014-02-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010020100", "nom": "صالح", "prenom": "اسحاق", "date_n": "2013-01-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010258900", "nom": "عتو", "prenom": "أماني", "date_n": "2014-03-06", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309040035500", "nom": "عيد", "prenom": "خيرة سندس", "date_n": "2013-06-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010127600", "nom": "عيد", "prenom": "نهال", "date_n": "2014-02-03", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010472400", "nom": "غريبي", "prenom": "رتاج", "date_n": "2014-05-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011353800", "nom": "قسوس", "prenom": "تسنيم", "date_n": "2014-12-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011088700", "nom": "قضاي", "prenom": "الاء", "date_n": "2014-09-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409050087600", "nom": "كركوب", "prenom": "عبد العزيز", "date_n": "2014-07-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010208700", "nom": "كيحلي", "prenom": "طه", "date_n": "2014-02-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010567000", "nom": "مشتي", "prenom": "لقمان", "date_n": "2014-05-31", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001317080016100", "nom": "مكي", "prenom": "عبد الرزاق", "date_n": "2013-06-09", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010684800", "nom": "موايزية", "prenom": "أمير", "date_n": "2014-06-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101307210277500", "nom": "نكروف", "prenom": "لجين", "date_n": "2013-08-26", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409011136600", "nom": "هامل", "prenom": "كوثر", "date_n": "2014-10-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}]}, {"sheetName": "2100004", "label": "1م4 — لغة عربية", "title": "وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    4 مادة : اللغة العربية", "headerRows": [["الجمهورية الجزائرية الديمقراطية الشعبية", "", "", "", "", "", "", ""], ["وزارة التربية الوطنية", "", "", "", "", "", "", ""], ["مديرية التربية لولاية البليدة", "", "", "", "", "", "", ""], ["متوسطة عمارة رابح (البليدة)", "", "", "", "", "", "", ""], ["وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : أولى  متوسط    4 مادة : اللغة العربية", "", "", "", "", "", "", ""], ["2100004", "20253", "01", "09012018", "", "", "", ""], ["matricule", "nom", "prenom", "date_n", "01", "04", "09", "obs"], ["رقم التعريف", "اللقب", "الاسم", "تاريخ الميلاد", "معدل تقويم النشاطات /20", "الفرض /20", "الإختبار /20", "التقديرات"]], "students": [{"matricule": "1101409050076100", "nom": "أوسال", "prenom": "روان", "date_n": "2014-06-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010791100", "nom": "العيدي", "prenom": "رانية", "date_n": "2014-07-24", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011256000", "nom": "بداوي", "prenom": "عصام", "date_n": "2014-11-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409050115300", "nom": "بركات", "prenom": "عبد الله وائل", "date_n": "2014-09-03", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010315500", "nom": "بن لاسبط", "prenom": "ادم", "date_n": "2014-03-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010227400", "nom": "بوزرتيني", "prenom": "وفاء", "date_n": "2014-02-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101109010545500", "nom": "بوزيدي", "prenom": "مروة", "date_n": "2011-06-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209040025700", "nom": "بومدونة", "prenom": "أسماء", "date_n": "2012-04-12", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010779400", "nom": "تبرور", "prenom": "عبد النور", "date_n": "2014-07-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010321000", "nom": "حجاج", "prenom": "نعمة رتاج", "date_n": "2013-04-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010668100", "nom": "حمزاوي", "prenom": "ريان", "date_n": "2012-07-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010680900", "nom": "خان", "prenom": "إكرام", "date_n": "2013-07-22", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010533800", "nom": "دهان", "prenom": "شمس الدين", "date_n": "2012-05-31", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011017200", "nom": "رباحي", "prenom": "عبد القادر", "date_n": "2014-09-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209010811000", "nom": "رزيق", "prenom": "ياسمين", "date_n": "2012-08-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001509010013900", "nom": "رقاقبة", "prenom": "محمد", "date_n": "2015-01-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409011059100", "nom": "رمول", "prenom": "يوسف", "date_n": "2014-09-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309011090800", "nom": "زقاي", "prenom": "وليد", "date_n": "2013-10-28", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010909701", "nom": "سعدي", "prenom": "عبد الباسط", "date_n": "2014-08-20", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309050163400", "nom": "سليمي", "prenom": "محمد ريان", "date_n": "2013-12-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001138040008200", "nom": "صلاح", "prenom": "عبد الواحد", "date_n": "2011-07-11", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101216440561200", "nom": "طنجاوي", "prenom": "نعمة رانية", "date_n": "2012-08-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209010262600", "nom": "طيبي", "prenom": "إسحاق", "date_n": "2012-03-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309120007500", "nom": "عاطة", "prenom": "محمد", "date_n": "2013-01-22", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010388900", "nom": "عرايبية", "prenom": "آية", "date_n": "2014-04-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001331060133800", "nom": "فتاح", "prenom": "ابراهيم", "date_n": "2013-07-25", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010114700", "nom": "قليفط", "prenom": "مريم", "date_n": "2014-01-31", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010114600", "nom": "قليفظ", "prenom": "خديجة", "date_n": "2014-01-31", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309011062500", "nom": "لعجالي", "prenom": "روان", "date_n": "2013-10-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101409010590600", "nom": "لعجالي", "prenom": "فاطمة الزهراء", "date_n": "2014-06-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010596900", "nom": "مداني", "prenom": "سميرة", "date_n": "2013-09-01", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001409010801100", "nom": "معاشو", "prenom": "رمزي", "date_n": "2014-07-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101442140003300", "nom": "يوسفي", "prenom": "سجى", "date_n": "2014-03-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}]}, {"sheetName": "2200004", "label": "2م4 — لغة عربية", "title": "وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : ثانية  متوسط    4 مادة : اللغة العربية", "headerRows": [["الجمهورية الجزائرية الديمقراطية الشعبية", "", "", "", "", "", "", ""], ["وزارة التربية الوطنية", "", "", "", "", "", "", ""], ["مديرية التربية لولاية البليدة", "", "", "", "", "", "", ""], ["متوسطة عمارة رابح (البليدة)", "", "", "", "", "", "", ""], ["وثيقة حجز النقاط  الخاصة بـ:الفصل الثالث السنة الدراسية : 2025-2026  الفوج التربوي : ثانية  متوسط    4 مادة : اللغة العربية", "", "", "", "", "", "", ""], ["2200004", "20253", "01", "09012018", "", "", "", ""], ["matricule", "nom", "prenom", "date_n", "01", "04", "09", "obs"], ["رقم التعريف", "اللقب", "الاسم", "تاريخ الميلاد", "معدل تقويم النشاطات /20", "الفرض /20", "الإختبار /20", "التقديرات"]], "students": [{"matricule": "1401209010102000", "nom": "اوسال", "prenom": "محمد وسيم", "date_n": "2012-01-29", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309040085700", "nom": "اوعيل", "prenom": "ادم", "date_n": "2013-12-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010538800", "nom": "بداوي", "prenom": "محد انس", "date_n": "2013-06-17", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010653300", "nom": "بلمصطفاوي", "prenom": "رفيقة آية", "date_n": "2013-07-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010123100", "nom": "بن حليمة", "prenom": "ريتاج", "date_n": "2013-04-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1000909050151400", "nom": "بودار", "prenom": "صهيب", "date_n": "2009-11-15", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309040042700", "nom": "بوميدونة", "prenom": "محمد براء الدين", "date_n": "2013-07-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001009010850500", "nom": "جديلات", "prenom": "مروان", "date_n": "2010-08-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001009010385600", "nom": "جواط", "prenom": "ادم", "date_n": "2010-04-15", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001338030018800", "nom": "حسروف", "prenom": "أمين", "date_n": "2013-02-05", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001038030052200", "nom": "حسروف", "prenom": "محمد", "date_n": "2010-07-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1301209010147000", "nom": "حمادي", "prenom": "دعاء", "date_n": "2012-11-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010869300", "nom": "درياس", "prenom": "فريال", "date_n": "2013-09-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309040076700", "nom": "دفيلية", "prenom": "مصطفى", "date_n": "2013-11-05", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010668400", "nom": "رشيدي", "prenom": "ايهم", "date_n": "2013-07-18", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309040051500", "nom": "رقاي", "prenom": "رهف", "date_n": "2013-08-14", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010190600", "nom": "زاوي", "prenom": "شهيناز ريمة", "date_n": "2013-02-28", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001109010549600", "nom": "زقاي", "prenom": "عمر", "date_n": "2011-06-09", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010027400", "nom": "سقاي", "prenom": "سلسبيل", "date_n": "2013-04-15", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001326350225400", "nom": "سناينية", "prenom": "نوفل", "date_n": "2013-08-27", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010466600", "nom": "سيليني", "prenom": "أميرة", "date_n": "2013-05-26", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010855200", "nom": "سيليني", "prenom": "ياسمين", "date_n": "2013-08-30", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010777900", "nom": "طاهر", "prenom": "أزهار", "date_n": "2013-08-13", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209010559800", "nom": "طيبي", "prenom": "مارية", "date_n": "2012-06-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209011250900", "nom": "عبد السلام", "prenom": "ياسمين", "date_n": "2012-12-03", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010249600", "nom": "عسلمي", "prenom": "أميمة", "date_n": "2013-03-19", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309040037300", "nom": "عطا", "prenom": "عبد المومن", "date_n": "2013-06-23", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001209040007600", "nom": "عليوي", "prenom": "انس", "date_n": "2012-01-29", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101109010398500", "nom": "عوماري", "prenom": "فريال", "date_n": "2011-04-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010360500", "nom": "فورة", "prenom": "محمد أمين", "date_n": "2013-04-22", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309010109200", "nom": "قرباش", "prenom": "يحي", "date_n": "2013-02-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001009011228100", "nom": "قويزي", "prenom": "ياسر", "date_n": "2010-12-07", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309040044100", "nom": "مدافري", "prenom": "عبد المومن", "date_n": "2013-07-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010966900", "nom": "مداني", "prenom": "فايزة", "date_n": "2013-09-25", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101309010171300", "nom": "معيوف", "prenom": "نور الهدى", "date_n": "2013-02-21", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101009041117400", "nom": "ناضور", "prenom": "إكرام", "date_n": "2010-11-08", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1101209050110000", "nom": "هواورة", "prenom": "آية", "date_n": "2012-09-02", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}, {"matricule": "1001309011114600", "nom": "وابل", "prenom": "إياد ياسين", "date_n": "2013-11-04", "c01": "", "c04": "", "c09": "", "obs": "", "heard": ""}]}];
+
+    const COL_ORDER = ["c01", "c04", "c09"];
+    const COL_LABELS = {
+      c01: "معدل تقويم النشاطات /20",
+      c04: "الفرض /20",
+      c09: "الإختبار /20"
+    };
+
+    const STORAGE_KEY = "dz_grades_v3_dayabelkacem";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!state || !state.sheets || !state.sheets.length) {
+      state = {
+        sheets: DEFAULT_SHEETS,
+        activeSheetIdx: 0,
+        activeRowIdx: 0,
+        activeCol: "c01"
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function currentSheet() {
+      return state.sheets[state.activeSheetIdx];
+    }
+
+    // =========================================================================
+    // 2. Algerian Darija + French Grade Parser (Optimized for 0 - 20)
+    // =========================================================================
+    const BASE_NUMBERS = {
+      "صفر": 0, "زيرو": 0, "زيروا": 0, "zero": 0,
+      "واحد": 1, "وحدة": 1, "وحدا": 1, "واخد": 1, "ان": 1, "un": 1, "une": 1,
+      "زوج": 2, "زوز": 2, "زووج": 2, "اثنين": 2, "ثنين": 2, "تنين": 2, "دو": 2, "deux": 2,
+      "ثلاثة": 3, "تلاتة": 3, "تلاتا": 3, "ثلاثا": 3, "تلاثة": 3, "تروا": 3, "trois": 3,
+      "ربعة": 4, "اربعة": 4, "ربعا": 4, "اربعا": 4, "كاتر": 4, "quatre": 4,
+      "خمسة": 5, "خمسا": 5, "سانك": 5, "cinq": 5,
+      "ستة": 6, "ستا": 6, "سيس": 6, "six": 6,
+      "سبعة": 7, "سبعا": 7, "سات": 7, "sept": 7,
+      "ثمنية": 8, "تمنية": 8, "ثمانية": 8, "تمانيا": 8, "ثمنيا": 8, "ويت": 8, "huit": 8,
+      "تسعة": 9, "تسعا": 9, "ناف": 9, "neuf": 9,
+      "عشرة": 10, "عشرا": 10, "ديس": 10, "dix": 10,
+      "حداش": 11, "حظاش": 11, "احداعش": 11, "حداعش": 11, "اونز": 11, "onze": 11,
+      "طناش": 12, "تناش": 12, "ثناش": 12, "طناعش": 12, "اثناش": 12, "دوز": 12, "douze": 12,
+      "تلطاش": 13, "ثلطاش": 13, "تلتاش": 13, "ثلاثطاش": 13, "ثلطاعش": 13, "تريز": 13, "treize": 13,
+      "ربعطاش": 14, "اربعطاش": 14, "ربعطاعش": 14, "كاتورز": 14, "quatorze": 14,
+      "خمسطاش": 15, "خمسطاعش": 15, "خمستاش": 15, "كانز": 15, "quinze": 15,
+      "سطاش": 16, "ستاش": 16, "سطاعش": 16, "ستاعش": 16, "ساز": 16, "seize": 16,
+      "سبعطاش": 17, "سبعطاعش": 17, "ديسات": 17, "dix-sept": 17,
+      "ثمنطاش": 18, "تمنطاش": 18, "ثمنطاعش": 18, "تمنطاعش": 18, "ديزويت": 18, "dix-huit": 18,
+      "تسعطاش": 19, "تسعطاعش": 19, "ديزناف": 19, "dix-neuf": 19,
+      "عشرين": 20, "فان": 20, "vingt": 20,
+      "خمسة وعشرين": 25, "خمسين": 50, "خمسة وسبعين": 75, "سبعين": 70
+    };
+
+    const FRACTIONS = { "نص": 0.5, "نصف": 0.5, "ربع": 0.25, "تلت": 0.33, "ثلث": 0.33 };
+    const DECIMAL_WORDS = new Set(["فاصل", "فاصلة", "نقطة", "virgule", "point"]);
+    const MINUS_WORDS = new Set(["غير", "الا", "ناقص", "moins"]);
+
+    function normalizeText(text) {
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      return text
+        .replace(/[٠-٩]/g, d => arabicDigits.indexOf(d))
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/[ًٌٍَُِّْ]/g, "")
+        .replace(/[,،]/g, " فاصل ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
+    }
+
+    function lookup(map, word) {
+      if (map[word] !== undefined) return map[word];
+      if (word.startsWith("و") && word.length > 2 && map[word.slice(1)] !== undefined) {
+        return map[word.slice(1)];
+      }
+      return null;
+    }
+
+    function parseDarijaGrade(rawInput) {
+      if (!rawInput || !rawInput.trim()) return null;
+      const norm = normalizeText(rawInput);
+      if (/^\d+(\.\d+)?$/.test(norm)) return parseFloat(norm);
+
+      const tokens = norm.split(/\s+/);
+      let current = 0, found = false, isMinus = false, isDecimal = false, decVal = 0, decStr = "";
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (!tok) continue;
+
+        if (DECIMAL_WORDS.has(tok) && found && !isDecimal) { isDecimal = true; continue; }
+        if (MINUS_WORDS.has(tok)) { isMinus = true; continue; }
+
+        if (/^\d+(\.\d+)?$/.test(tok)) {
+          const v = parseFloat(tok);
+          found = true;
+          if (isDecimal) {
+            decStr += String(v).replace(".", "");
+          } else if (isMinus) {
+            current -= v;
+            isMinus = false;
+          } else {
+            current += v;
+          }
+          continue;
+        }
+
+        const frac = lookup(FRACTIONS, tok);
+        if (frac !== null) {
+          found = true;
+          current += isMinus ? -frac : frac;
+          isMinus = false;
+          continue;
+        }
+
+        const val = lookup(BASE_NUMBERS, tok);
+        if (val !== null) {
+          found = true;
+          if (isDecimal) {
+            // e.g. "فاصل خمسة وعشرين" -> 25
+            decVal += val;
+          } else if (isMinus) {
+            current -= val;
+            isMinus = false;
+          } else {
+            current += val;
+          }
+        }
+      }
+
+      if (!found) return null;
+      let res = current;
+      if (isDecimal) {
+        if (decStr) res = parseFloat(`${res}.${decStr}`);
+        else if (decVal > 0) res = parseFloat(`${res}.${decVal}`);
+      }
+      return Math.round(res * 100) / 100;
+    }
+
+    // =========================================================================
+    // 3. Audio Beep Feedback
+    // =========================================================================
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function beep(freq = 820, duration = 0.08) {
+      try {
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.value = 0.12;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 4. UI Rendering
+    // =========================================================================
+    const classTabs = document.getElementById("classTabs");
+    const sheetTitleDisplay = document.getElementById("sheetTitleDisplay");
+    const tableBody = document.getElementById("tableBody");
+    const currentPosLabel = document.getElementById("currentPosLabel");
+    const progressLabel = document.getElementById("progressLabel");
+    const currentNameDisplay = document.getElementById("currentNameDisplay");
+    const currentColBadge = document.getElementById("currentColBadge");
+    const liveHeard = document.getElementById("liveHeard");
+    const advanceModeEl = document.getElementById("advanceMode");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    function render() {
+      const sheet = currentSheet();
+      const students = sheet.students;
+      if (state.activeRowIdx >= students.length) state.activeRowIdx = Math.max(0, students.length - 1);
+
+      sheetTitleDisplay.textContent = sheet.title || sheet.label;
+
+      // Render Tabs
+      classTabs.innerHTML = state.sheets.map((s, idx) => `
+        <button type="button" class="tab-btn ${idx === state.activeSheetIdx ? 'active' : ''}" data-idx="${idx}">
+          ${escapeHtml(s.label)} (${s.students.length})
+        </button>
+      `).join("");
+
+      classTabs.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeSheetIdx = Number(btn.dataset.idx);
+          state.activeRowIdx = 0;
+          saveState();
+          render();
+        });
+      });
+
+      // Update Column Pills
+      document.querySelectorAll(".col-pill").forEach(p => {
+        p.classList.toggle("active", p.dataset.col === state.activeCol);
+      });
+
+      // Update Hero
+      const cur = students[state.activeRowIdx];
+      const filledCount = students.filter(st => st[state.activeCol] !== "").length;
+      currentPosLabel.textContent = `التلميذ ${state.activeRowIdx + 1} من ${students.length}`;
+      progressLabel.textContent = `المحجوز في هذا العمود: ${filledCount} / ${students.length}`;
+      currentNameDisplay.textContent = cur ? `${cur.nom} ${cur.prenom}` : "—";
+      currentColBadge.textContent = COL_LABELS[state.activeCol];
+
+      // Render Table
+      tableBody.innerHTML = students.map((st, idx) => {
+        const isRow = idx === state.activeRowIdx;
+        return `
+          <tr class="${isRow ? 'active-row' : ''}" data-row="${idx}">
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(st.nom)} ${escapeHtml(st.prenom)}</strong></td>
+            <td class="${isRow && state.activeCol === 'c01' ? 'active-cell' : ''}" data-row="${idx}" data-col="c01">
+              <input class="grade-input" type="text" value="${escapeHtml(st.c01)}" data-row="${idx}" data-col="c01" />
+            </td>
+            <td class="${isRow && state.activeCol === 'c04' ? 'active-cell' : ''}" data-row="${idx}" data-col="c04">
+              <input class="grade-input" type="text" value="${escapeHtml(st.c04)}" data-row="${idx}" data-col="c04" />
+            </td>
+            <td class="${isRow && state.activeCol === 'c09' ? 'active-cell' : ''}" data-row="${idx}" data-col="c09">
+              <input class="grade-input" type="text" value="${escapeHtml(st.c09)}" data-row="${idx}" data-col="c09" />
+            </td>
+            <td>
+              <input class="obs-input" type="text" value="${escapeHtml(st.obs)}" data-row="${idx}" data-col="obs" placeholder="التقدير..." />
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      // Click cell to focus
+      tableBody.querySelectorAll("td[data-col]").forEach(td => {
+        td.addEventListener("click", () => {
+          state.activeRowIdx = Number(td.dataset.row);
+          state.activeCol = td.dataset.col;
+          saveState();
+          render();
+        });
+      });
+
+      // Manual edit
+      tableBody.querySelectorAll("input").forEach(inp => {
+        inp.addEventListener("change", (e) => {
+          const r = Number(e.target.dataset.row);
+          const c = e.target.dataset.col;
+          students[r][c] = e.target.value.trim();
+          saveState();
+          render();
+        });
+      });
+
+      // Scroll active row into view
+      const activeTr = tableBody.querySelector("tr.active-row");
+      if (activeTr) activeTr.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    // Column pill clicks
+    document.querySelectorAll(".col-pill").forEach(p => {
+      p.addEventListener("click", () => {
+        state.activeCol = p.dataset.col;
+        saveState();
+        render();
+      });
+    });
+
+    // =========================================================================
+    // 5. Auto-Advance Logic (Vertical or Horizontal)
+    // =========================================================================
+    function moveNext() {
+      const sheet = currentSheet();
+      const mode = advanceModeEl.value;
+      if (mode === "vertical") {
+        if (state.activeRowIdx < sheet.students.length - 1) {
+          state.activeRowIdx++;
+        } else {
+          beep(1040, 0.22);
+          showToast("🎉 اكتمل حجز هذا العمود بالكامل!");
+        }
+      } else {
+        const colIdx = COL_ORDER.indexOf(state.activeCol);
+        if (colIdx < COL_ORDER.length - 1) {
+          state.activeCol = COL_ORDER[colIdx + 1];
+        } else {
+          state.activeCol = COL_ORDER[0];
+          if (state.activeRowIdx < sheet.students.length - 1) {
+            state.activeRowIdx++;
+          } else {
+            beep(1040, 0.22);
+            showToast("🎉 اكتمل حجز جميع التلاميذ!");
+          }
+        }
+      }
+    }
+
+    function movePrev() {
+      const mode = advanceModeEl.value;
+      if (mode === "vertical") {
+        if (state.activeRowIdx > 0) state.activeRowIdx--;
+      } else {
+        const colIdx = COL_ORDER.indexOf(state.activeCol);
+        if (colIdx > 0) {
+          state.activeCol = COL_ORDER[colIdx - 1];
+        } else if (state.activeRowIdx > 0) {
+          state.activeRowIdx--;
+          state.activeCol = COL_ORDER[COL_ORDER.length - 1];
+        }
+      }
+    }
+
+    // =========================================================================
+    // 6. Voice Handling
+    // =========================================================================
+    function handleSpokenPhrase(transcript) {
+      const norm = normalizeText(transcript);
+      const sheet = currentSheet();
+      const st = sheet.students[state.activeRowIdx];
+      liveHeard.textContent = `سمعت: "${transcript}"`;
+
+      if (/(توقف|حبس|ستوب|stop)/.test(norm)) {
+        stopListening();
+        showToast("تم إيقاف التسجيل الصوتي");
+        return;
+      }
+
+      if (/(ارجع|تراجع|السابق|رجع)/.test(norm)) {
+        movePrev();
+        beep(440, 0.12);
+        saveState();
+        render();
+        return;
+      }
+
+      if (/(مسح|امسح|احذف)/.test(norm)) {
+        if (st) st[state.activeCol] = "";
+        beep(350, 0.12);
+        saveState();
+        render();
+        return;
+      }
+
+      if (/(غائب|غايب|تخطي|فوت|سوطي|absent)/.test(norm)) {
+        if (st) st[state.activeCol] = "غائب";
+        beep(520, 0.1);
+        moveNext();
+        saveState();
+        render();
+        return;
+      }
+
+      const num = parseDarijaGrade(transcript);
+      if (num !== null && st) {
+        if (num < 0 || num > 20) {
+          beep(220, 0.22);
+          liveHeard.textContent = `⚠️ النقطة (${num}) خارج المجال 0-20 — أعد النطق`;
+          showToast(`تم تجاهل (${num}) لأنها أكبر من 20`);
+          return;
+        }
+        st[state.activeCol] = String(num);
+        beep(880, 0.08);
+        moveNext();
+        saveState();
+        render();
+      } else {
+        liveHeard.textContent = `لم أفهم نقطة في: "${transcript}" — أعد النطق`;
+      }
+    }
+
+    // =========================================================================
+    // 7. Web Speech API
+    // =========================================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micBtn");
+    const langSelect = document.getElementById("langSelect");
+    let recognition = null;
+    let isListening = false;
+
+    function stopListening() {
+      isListening = false;
+      if (recognition) try { recognition.stop(); } catch (_) {}
+      micBtn.classList.remove("recording");
+      micBtn.textContent = "🎙️ ابدأ حجز النقاط بالصوت";
+    }
+
+    if (!SpeechRecognition) {
+      micBtn.disabled = true;
+      micBtn.textContent = "⚠️ المتصفح لا يدعم الصوت (استخدم Chrome)";
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("recording");
+        micBtn.textContent = "⏹️ جاري الاستماع... (اضغط للإيقاف)";
+        liveHeard.textContent = "تكلم الآن...";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) handleSpokenPhrase(text);
+          else interim += text;
+        }
+        if (interim) liveHeard.textContent = `جاري السماع: ${interim}`;
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          showToast("اسمح بصلاحية الميكروفون في المتصفح");
+          stopListening();
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening) try { recognition.start(); } catch (_) {}
+      };
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) stopListening();
+        else {
+          recognition.lang = langSelect.value;
+          try { recognition.start(); } catch (_) {}
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. Auto-Appreciations, Copy Column, Import & Export Excel (.xlsx)
+    // =========================================================================
+    document.getElementById("autoObsBtn").addEventListener("click", () => {
+      const sheet = currentSheet();
+      let updated = 0;
+      sheet.students.forEach(st => {
+        const vals = [st.c01, st.c04, st.c09].map(v => parseFloat(v)).filter(v => !isNaN(v));
+        if (!vals.length) return;
+        // Weighted Algerian middle school formula: (تقويم + فرض + اختبار*2) / 4 if all 3 exist
+        let avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const n1 = parseFloat(st.c01), n2 = parseFloat(st.c04), n3 = parseFloat(st.c09);
+        if (!isNaN(n1) && !isNaN(n2) && !isNaN(n3)) {
+          avg = (n1 + n2 + n3 * 2) / 4;
+        }
+        if (avg >= 18) st.obs = "ممتاز";
+        else if (avg >= 16) st.obs = "جيد جداً";
+        else if (avg >= 14) st.obs = "جيد";
+        else if (avg >= 12) st.obs = "قريب من الجيد";
+        else if (avg >= 10) st.obs = "متوسط";
+        else if (avg >= 8) st.obs = "دون المتوسط";
+        else st.obs = "ضعيف";
+        updated++;
+      });
+      saveState();
+      render();
+      showToast(`تم ملء التقديرات لـ ${updated} تلميذ`);
+    });
+
+    document.getElementById("copyColBtn").addEventListener("click", () => {
+      const sheet = currentSheet();
+      const text = sheet.students.map(st => st[state.activeCol]).join("\n");
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(`تم نسخ عمود (${COL_LABELS[state.activeCol]}) — الصقه في Excel عند الخلية الأولى`);
+      });
+    });
+
+    document.getElementById("exportXlsxBtn").addEventListener("click", () => {
+      if (typeof XLSX === "undefined") return showToast("تعذر تحميل مكتبة Excel، تحقق من الإنترنت");
+      const wb = XLSX.utils.book_new();
+      state.sheets.forEach(sheet => {
+        const aoa = [];
+        sheet.headerRows.forEach(hr => aoa.push(hr));
+        sheet.students.forEach(st => {
+          const toNumOrStr = v => (v !== "" && !isNaN(Number(v)) ? Number(v) : v);
+          aoa.push([
+            st.matricule,
+            st.nom,
+            st.prenom,
+            st.date_n,
+            toNumOrStr(st.c01),
+            toNumOrStr(st.c04),
+            toNumOrStr(st.c09),
+            st.obs
+          ]);
+        });
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws["!views"] = [{ rightToLeft: true }];
+        XLSX.utils.book_append_sheet(wb, ws, sheet.sheetName);
+      });
+      XLSX.writeFile(wb, "حجز_النقاط_الفصل_الثالث_مكتمل.xlsx");
+      showToast("تم تحميل ملف Excel (.xlsx) بجميع الأفواج");
+    });
+
+    document.getElementById("xlsxInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || typeof XLSX === "undefined") return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, { type: "array" });
+        const loaded = [];
+        wb.SheetNames.forEach(name => {
+          const ws = wb.Sheets[name];
+          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+          if (aoa.length < 9) return;
+          const headerRows = aoa.slice(0, 8).map(r => Array.from({ length: 8 }, (_, i) => String(r[i] ?? "")));
+          const title = headerRows[4][0] || name;
+          const students = [];
+          for (let i = 8; i < aoa.length; i++) {
+            const r = aoa[i];
+            if (!r || !r[0]) continue;
+            students.push({
+              matricule: String(r[0]),
+              nom: String(r[1] ?? "").trim(),
+              prenom: String(r[2] ?? "").trim(),
+              date_n: String(r[3] ?? "").trim(),
+              c01: String(r[4] ?? "").trim(),
+              c04: String(r[5] ?? "").trim(),
+              c09: String(r[6] ?? "").trim(),
+              obs: String(r[7] ?? "").trim()
+            });
+          }
+          if (students.length) {
+            loaded.push({ sheetName: name, label: name, title, headerRows, students });
+          }
+        });
+        if (!loaded.length) return showToast("لم يتم العثور على قوائم تلاميذ صالحة في الملف");
+        state.sheets = loaded;
+        state.activeSheetIdx = 0;
+        state.activeRowIdx = 0;
+        saveState();
+        render();
+        showToast(`تم استيراد ${loaded.length} أفواج بنجاح`);
+      };
+      reader.readAsArrayBuffer(file);
+    });
+
+    document.getElementById("resetSheetBtn").addEventListener("click", () => {
+      if (!confirm("هل تريد مسح جميع النقاط المسجلة في هذا الفوج فقط؟")) return;
+      currentSheet().students.forEach(st => { st.c01 = ""; st.c04 = ""; st.c09 = ""; st.obs = ""; });
+      state.activeRowIdx = 0;
+      saveState();
+      render();
+      showToast("تم مسح نقاط الفوج");
+    });
+
+    // Theme
+    const themeBtn = document.getElementById("themeBtn");
+    if (localStorage.getItem("dz_theme") === "dark") {
+      document.body.classList.add("dark");
+      themeBtn.textContent = "☀️ نهاري";
+    }
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("dz_theme", isDark ? "dark" : "light");
+      themeBtn.textContent = isDark ? "☀️ نهاري" : "🌙 ليلي";
+    });
+
+    render();
+  </script>
+</body>
+</html>
