@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُلتقِط الأرقام بالدارجة الجزائرية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --text: #1b262c;
+      --muted: #5f6f79;
+      --border: #dfe6e9;
+      --primary: #0f766e;
+      --primary-hover: #0d5f59;
+      --accent: #e67e22;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #16a34a;
+      --chip-bg: #eef6f5;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #14b8a6;
+      --primary-hover: #0d9488;
+      --accent: #f59e0b;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --chip-bg: #134e4a;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.25s, color 0.25s;
+      padding: 18px;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      padding: 18px 22px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .brand p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, input[type="text"], input[type="number"] {
+      font-family: inherit;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border 0.2s;
+    }
+
+    select:focus, input:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, background 0.2s, opacity 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--bg); }
+
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+
+    .btn-mic {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      font-size: 1.05rem;
+      border-radius: 999px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.28);
+    }
+
+    .btn-mic.recording {
+      background: var(--danger);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .capture-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .manual-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .manual-row input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .live-box {
+      background: var(--bg);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-height: 54px;
+      margin-bottom: 14px;
+    }
+
+    .live-text { color: var(--muted); font-size: 0.95rem; }
+    .live-num {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--primary); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      direction: ltr;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 0.94rem;
+    }
+
+    th {
+      background: var(--bg);
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    td.num-cell {
+      font-weight: 800;
+      color: var(--primary);
+      direction: ltr;
+      text-align: left;
+    }
+
+    td input.inline-edit {
+      width: 110px;
+      padding: 6px 8px;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 10px;
+    }
+
+    .dict-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .dict-form input { flex: 1; min-width: 160px; }
+
+    .dict-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .dict-tag {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .dict-tag button {
+      padding: 2px 7px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--danger);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text);
+      color: var(--card);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      opacity: 0;
+      transition: all 0.25s;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>مُلتقِط الأرقام بالدارجة الجزائرية</h1>
+        <p>تحويل ذكي وفوري للأرقام المنطوقة والمكتوبة (دارجة، فرنسية، عربيزي، كسور ومبالغ)</p>
+      </div>
+      <div class="header-actions">
+        <select id="langSelect" title="لغة الالتقاط الصوتي">
+          <option value="ar-DZ" selected>الجزائر (ar-DZ)</option>
+          <option value="ar-SA">العربية العامة (ar-SA)</option>
+          <option value="fr-FR">الفرنسية (fr-FR)</option>
+        </select>
+        <button id="themeBtn" class="btn-outline" type="button">🌙 الوضع الليلي</button>
+      </div>
+    </header>
+
+    <!-- Capture Card -->
+    <section class="card">
+      <div class="card-title">
+        <span>🎙️ الالتقاط الصوتي والكتابي</span>
+        <span id="speechSupportBadge" style="font-size:0.82rem; color:var(--muted);"></span>
+      </div>
+
+      <div class="capture-controls">
+        <button id="micBtn" class="btn-mic" type="button">🎙️ ابدأ الالتقاط الصوتي</button>
+        <label class="toggle-label">
+          <input type="checkbox" id="continuousToggle" checked />
+          التقاط مستمر (بدون توقف)
+        </label>
+        <label class="toggle-label">
+          <input type="checkbox" id="autoAddToggle" checked />
+          إضافة تلقائية للجدول
+        </label>
+      </div>
+
+      <div class="live-box">
+        <div class="live-text" id="liveTranscript">اضغط على زر الميكروفون وتكلم، أو اكتب العبارة أدناه...</div>
+        <div class="live-num" id="liveParsed">—</div>
+      </div>
+
+      <div class="manual-row">
+        <input type="text" id="manualInput" placeholder="اكتب رقم بالدارجة... مثلاً: ربعطاش ونص، ثمنية غير ربع، زوج ملاين وخمسمية" />
+        <button id="addManualBtn" class="btn-primary" type="button">➕ استخراج وإضافة</button>
+      </div>
+
+      <div class="chips">
+        <span style="font-size:0.85rem; color:var(--muted);">أمثلة سريعة:</span>
+        <button class="chip" type="button" data-sample="ربعطاش ونص">ربعطاش ونص</button>
+        <button class="chip" type="button" data-sample="ثمنية غير ربع">ثمنية غير ربع</button>
+        <button class="chip" type="button" data-sample="تلطاش فاصل خمسة">تلطاش فاصل خمسة</button>
+        <button class="chip" type="button" data-sample="زوج ملاين وخمسمية">زوج ملاين وخمسمية</button>
+        <button class="chip" type="button" data-sample="مية وعشرين ألف">مية وعشرين ألف</button>
+        <button class="chip" type="button" data-sample="خمسة وعشرين">خمسة وعشرين</button>
+        <button class="chip" type="button" data-sample="كاتورز ونص">كاتورز ونص</button>
+      </div>
+    </section>
+
+    <!-- Stats Card -->
+    <section class="card">
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">عدد القيم</div>
+          <div class="stat-value" id="statCount">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">المجموع</div>
+          <div class="stat-value" id="statSum">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">المعدل</div>
+          <div class="stat-value" id="statAvg">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">أعلى / أدنى</div>
+          <div class="stat-value" id="statMinMax">—</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Table Card -->
+    <section class="card">
+      <div class="card-title">
+        <span>📊 جدول الأرقام المُلتقطة</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="copyAllBtn" class="btn-outline" type="button">📋 نسخ الأرقام</button>
+          <button id="exportCsvBtn" class="btn-primary" type="button">📥 تصدير Excel (CSV)</button>
+          <button id="clearAllBtn" class="btn-danger" type="button">🗑️ مسح الكل</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>النص الأصلي</th>
+              <th>الرقم المستخرج (قابل للتعديل)</th>
+              <th>الوقت</th>
+              <th>حذف</th>
+            </tr>
+          </thead>
+          <tbody id="entriesBody">
+            <tr><td colspan="5" class="empty-state">لا توجد أرقام مُلتقطة بعد.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Custom Dictionary Card -->
+    <section class="card">
+      <div class="card-title">
+        <span>📖 قاموس مخصص (يُحفظ تلقائياً في متصفحك)</span>
+      </div>
+      <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">
+        إذا لاحظت كلمة تنطقها بطريقة خاصة أو يلتقطها الميكروفون بشكل متكرر خطأ، أضفها هنا مع رقمها لتحسين الدقة فوراً.
+      </p>
+      <div class="dict-form">
+        <input type="text" id="customWord" placeholder="الكلمة (مثلاً: واخد، صاك، دوزينة)" />
+        <input type="number" step="any" id="customVal" placeholder="القيمة الرقمية (مثلاً: 1)" />
+        <button id="addDictBtn" class="btn-primary" type="button">حفظ في القاموس</button>
+      </div>
+      <div class="dict-list" id="customDictList"></div>
+    </section>
+
+    <footer>
+      يعمل بالكامل داخل المتصفح بدون خادم — جاهز للاستضافة المباشرة على GitHub Pages.
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // 1. Algerian Darija + French + Arabizi Number Dictionary
+    // =========================================================================
+    const BASE_NUMBERS = {
+      // 0 - 10
+      "صفر": 0, "زيرو": 0, "زيروا": 0, "zero": 0, "sifr": 0,
+      "واحد": 1, "وحدة": 1, "وحدا": 1, "واخد": 1, "ان": 1, "أن": 1, "wahed": 1, "wahda": 1, "un": 1, "une": 1,
+      "زوج": 2, "زوز": 2, "زووج": 2, "اثنين": 2, "إثنين": 2, "ثنين": 2, "تنين": 2, "دو": 2, "zouj": 2, "zouz": 2, "deux": 2,
+      "ثلاثة": 3, "تلاتة": 3, "تلاتا": 3, "ثلاثا": 3, "تلاثة": 3, "تروا": 3, "tlata": 3, "thlata": 3, "trois": 3,
+      "ربعة": 4, "اربعة": 4, "أربعة": 4, "ربعا": 4, "اربعا": 4, "أربعا": 4, "كاتر": 4, "rab3a": 4, "raba": 4, "quatre": 4,
+      "خمسة": 5, "خمسا": 5, "سانك": 5, "khamsa": 5, "cinq": 5,
+      "ستة": 6, "ستا": 6, "سيس": 6, "setta": 6, "sitta": 6, "six": 6,
+      "سبعة": 7, "سبعا": 7, "سات": 7, "sab3a": 7, "saba": 7, "sept": 7,
+      "ثمنية": 8, "تمنية": 8, "ثمانية": 8, "تمانيا": 8, "ثمنيا": 8, "ويت": 8, "tmenya": 8, "thmenya": 8, "huit": 8,
+      "تسعة": 9, "تسعا": 9, "ناف": 9, "tes3a": 9, "tesa": 9, "neuf": 9,
+      "عشرة": 10, "عشرا": 10, "ديس": 10, "3achra": 10, "achra": 10, "dix": 10,
+
+      // 11 - 19
+      "حداش": 11, "حظاش": 11, "احداعش": 11, "أحداعش": 11, "حداعش": 11, "اونز": 11, "أونز": 11, "hdech": 11, "hdach": 11, "onze": 11,
+      "طناش": 12, "تناش": 12, "ثناش": 12, "طناعش": 12, "اثناش": 12, "إثناش": 12, "دوز": 12, "دوزينة": 12, "tnach": 12, "douze": 12, "douzaine": 12,
+      "تلطاش": 13, "ثلطاش": 13, "تلتاش": 13, "ثلاثطاش": 13, "ثلطاعش": 13, "تريز": 13, "teltach": 13, "treize": 13,
+      "ربعطاش": 14, "اربعطاش": 14, "أربعطاش": 14, "ربعطاعش": 14, "كاتورز": 14, "rba3tach": 14, "quatorze": 14,
+      "خمسطاش": 15, "خمسطاعش": 15, "خمستاش": 15, "كانز": 15, "khamstach": 15, "quinze": 15,
+      "سطاش": 16, "ستاش": 16, "سطاعش": 16, "ستاعش": 16, "ساز": 16, "setach": 16, "seize": 16,
+      "سبعطاش": 17, "سبعطاعش": 17, "ديسات": 17, "sba3tach": 17, "dix-sept": 17,
+      "ثمنطاش": 18, "تمنطاش": 18, "ثمنطاعش": 18, "تمنطاعش": 18, "ديزويت": 18, "tmentach": 18, "dix-huit": 18,
+      "تسعطاش": 19, "تسعطاعش": 19, "ديزناف": 19, "tsa3tach": 19, "dix-neuf": 19,
+
+      // Tens 20 - 90
+      "عشرين": 20, "فان": 20, "3echrin": 20, "achrin": 20, "vingt": 20,
+      "ثلاثين": 30, "تلاتين": 30, "تلاثين": 30, "ترونت": 30, "tlatin": 30, "trente": 30,
+      "ربعين": 40, "اربعين": 40, "أربعين": 40, "كارونت": 40, "rab3in": 40, "quarante": 40,
+      "خمسين": 50, "سانكونت": 50, "khamsin": 50, "cinquante": 50,
+      "ستين": 60, "سواصونت": 60, "settin": 60, "soixante": 60,
+      "سبعين": 70, "sab3in": 70, "soixante-dix": 70,
+      "ثمانين": 80, "تمانين": 80, "ثمنين": 80, "تمنين": 80, "كاتروفان": 80, "tmanin": 80, "quatre-vingts": 80,
+      "تسعين": 90, "tes3in": 90, "quatre-vingt-dix": 90,
+
+      // Hundreds 100 - 900
+      "مية": 100, "ميا": 100, "مائة": 100, "مياة": 100, "صون": 100, "mya": 100, "mia": 100, "cent": 100,
+      "ميتين": 200, "مياتين": 200, "مائتين": 200, "mitin": 200,
+      "ثلتمية": 300, "تلتمية": 300, "ثلثمية": 300, "ثلاثمية": 300, "ثلاثمئة": 300, "teltmya": 300,
+      "ربعمية": 400, "اربعمية": 400, "أربعمية": 400, "ربعمئة": 400, "rba3mya": 400,
+      "خمسمية": 500, "خمسمئة": 500, "khamsmya": 500,
+      "ستمية": 600, "ستمئة": 600, "setmya": 600,
+      "سبعمية": 700, "سبعمئة": 700, "sba3mya": 700,
+      "ثمنمية": 800, "تمنمية": 800, "ثمانمية": 800, "ثمانمئة": 800, "tmenmya": 800,
+      "تسعمية": 900, "تسعمئة": 900, "tsa3mya": 900,
+
+      // Compound Thousands 2000 - 10000
+      "الفين": 2000, "ألفين": 2000, "alfin": 2000,
+      "ثلثلاف": 3000, "تلتلاف": 3000, "ثلاثلاف": 3000,
+      "ربعلاف": 4000, "اربعلاف": 4000,
+      "خمسلاف": 5000, "ستلاف": 6000, "سبعلاف": 7000,
+      "ثمنلاف": 8000, "تمنلاف": 8000, "تسعلاف": 9000, "عشرلاف": 10000
+    };
+
+    const MULTIPLIERS = {
+      "الف": 1000, "ألف": 1000, "الاف": 1000, "آلاف": 1000, "ميل": 1000, "alf": 1000, "mille": 1000,
+      "مليون": 1000000, "ملايين": 1000000, "ملاين": 1000000, "صاك": 1000000, "melyoun": 1000000, "million": 1000000,
+      "مليار": 1000000000, "ملاير": 1000000000, "melyar": 1000000000, "milliard": 1000000000
+    };
+
+    const FRACTIONS = {
+      "نص": 0.5, "نصف": 0.5, "noss": 0.5, "demi": 0.5,
+      "ربع": 0.25, "rbo3": 0.25, "quart": 0.25,
+      "تلت": 0.33, "ثلث": 0.33
+    };
+
+    const DECIMAL_WORDS = new Set(["فاصل", "فاصلة", "نقطة", "virgule", "point", "et"]);
+    const MINUS_WORDS = new Set(["غير", "الا", "إلا", "ناقص", "moins"]);
+
+    // =========================================================================
+    // 2. State & LocalStorage
+    // =========================================================================
+    let entries = JSON.parse(localStorage.getItem("dz_num_entries") || "[]");
+    let customDict = JSON.parse(localStorage.getItem("dz_custom_dict") || "{}");
+
+    function saveState() {
+      localStorage.setItem("dz_num_entries", JSON.stringify(entries));
+      localStorage.setItem("dz_custom_dict", JSON.stringify(customDict));
+    }
+
+    // =========================================================================
+    // 3. Normalization & Smart Darija Number Parser
+    // =========================================================================
+    function normalizeText(text) {
+      // Convert Arabic-Indic digits to Western digits
+      const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+      let t = text.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+      // Normalize Arabic letters
+      t = t.replace(/[أإآ]/g, "ا")
+           .replace(/ة/g, "ة")
+           .replace(/ى/g, "ي")
+           .replace(/[ًٌٍَُِّْ]/g, "") // remove tashkeel
+           .replace(/[,،]/g, " فاصل ")
+           .replace(/\s+/g, " ")
+           .trim()
+           .toLowerCase();
+      return t;
+    }
+
+    function lookupWord(word) {
+      if (customDict[word] !== undefined) return Number(customDict[word]);
+      if (BASE_NUMBERS[word] !== undefined) return BASE_NUMBERS[word];
+      // Strip leading "و" (e.g. "وعشرين" -> "عشرين", "ونص" -> "نص", "وخمسمية" -> "خمسمية")
+      if (word.startsWith("و") && word.length > 2) {
+        const stripped = word.slice(1);
+        if (customDict[stripped] !== undefined) return Number(customDict[stripped]);
+        if (BASE_NUMBERS[stripped] !== undefined) return BASE_NUMBERS[stripped];
+      }
+      return null;
+    }
+
+    function lookupMultiplier(word) {
+      if (MULTIPLIERS[word] !== undefined) return MULTIPLIERS[word];
+      if (word.startsWith("و") && word.length > 2 && MULTIPLIERS[word.slice(1)] !== undefined) {
+        return MULTIPLIERS[word.slice(1)];
+      }
+      return null;
+    }
+
+    function lookupFraction(word) {
+      if (FRACTIONS[word] !== undefined) return FRACTIONS[word];
+      if (word.startsWith("و") && word.length > 2 && FRACTIONS[word.slice(1)] !== undefined) {
+        return FRACTIONS[word.slice(1)];
+      }
+      return null;
+    }
+
+    function parseDarijaNumber(rawInput) {
+      if (!rawInput || !rawInput.trim()) return null;
+      const norm = normalizeText(rawInput);
+
+      // Direct pure numeric check (e.g., "14.5", "2500")
+      if (/^-?\d+(\.\d+)?$/.test(norm)) {
+        return parseFloat(norm);
+      }
+
+      // Special phrase: "نص دوزينة"
+      if (norm.includes("نص دوزينة") || norm.includes("نصف دوزينة")) {
+        return 6;
+      }
+
+      const tokens = norm.split(/\s+/);
+      let total = 0;
+      let current = 0;
+      let foundAny = false;
+      let lastMultiplier = null;
+      let isMinusMode = false;
+      let isDecimalMode = false;
+      let decimalDigits = "";
+
+      for (let i = 0; i < tokens.length; i++) {
+        let tok = tokens[i];
+        if (!tok) continue;
+
+        // Check decimal separator ("فاصل", "فاصلة")
+        if (DECIMAL_WORDS.has(tok) && foundAny && !isDecimalMode) {
+          isDecimalMode = true;
+          continue;
+        }
+
+        // Check minus/except words ("غير", "ناقص", "إلا")
+        if (MINUS_WORDS.has(tok)) {
+          isMinusMode = true;
+          continue;
+        }
+
+        // Numeric token inside sentence (e.g. "14 ونص", "2 ملاين")
+        if (/^\d+(\.\d+)?$/.test(tok)) {
+          const val = parseFloat(tok);
+          foundAny = true;
+          if (isDecimalMode) {
+            decimalDigits += String(val).replace(".", "");
+          } else if (isMinusMode) {
+            current -= val;
+            isMinusMode = false;
+          } else {
+            current += val;
+          }
+          continue;
+        }
+
+        // Check fraction ("نص", "ونص", "ربع", "وربع")
+        const frac = lookupFraction(tok);
+        if (frac !== null) {
+          foundAny = true;
+          // If preceded by a large multiplier like "مليون ونص" -> 1,500,000
+          if (lastMultiplier && lastMultiplier >= 1000 && current === 0) {
+            const delta = lastMultiplier * frac;
+            total += isMinusMode ? -delta : delta;
+          } else {
+            current += isMinusMode ? -frac : frac;
+          }
+          isMinusMode = false;
+          continue;
+        }
+
+        // Check multiplier ("ألف", "مليون", "مليار")
+        const mult = lookupMultiplier(tok);
+        if (mult !== null) {
+          foundAny = true;
+          if (current === 0) current = 1;
+          total += current * mult;
+          current = 0;
+          lastMultiplier = mult;
+          isMinusMode = false;
+          continue;
+        }
+
+        // Check base / custom number
+        const val = lookupWord(tok);
+        if (val !== null) {
+          foundAny = true;
+          if (isDecimalMode) {
+            decimalDigits += String(val);
+          } else if (isMinusMode) {
+            current -= val;
+            isMinusMode = false;
+          } else {
+            // Algerian colloquial shorthand: "زوج ملاين وخمسمية" means 2,500,000 (500 thousand)
+            if (lastMultiplier === 1000000 && val >= 100 && val < 1000 && i === tokens.length - 1) {
+              current += val * 1000;
+            } else {
+              current += val;
+            }
+          }
+          continue;
+        }
+      }
+
+      if (!foundAny) return null;
+
+      let result = total + current;
+      if (isDecimalMode && decimalDigits.length > 0) {
+        result = parseFloat(`${result}.${decimalDigits}`);
+      }
+      return Math.round(result * 10000) / 10000;
+    }
+
+    // =========================================================================
+    // 4. UI Rendering & Actions
+    // =========================================================================
+    const entriesBody = document.getElementById("entriesBody");
+    const statCount = document.getElementById("statCount");
+    const statSum = document.getElementById("statSum");
+    const statAvg = document.getElementById("statAvg");
+    const statMinMax = document.getElementById("statMinMax");
+    const liveTranscript = document.getElementById("liveTranscript");
+    const liveParsed = document.getElementById("liveParsed");
+    const manualInput = document.getElementById("manualInput");
+    const toastEl = document.getElementById("toast");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function formatNum(n) {
+      return Number(n).toLocaleString("en-US", { maximumFractionDigits: 4 });
+    }
+
+    function renderEntries() {
+      if (entries.length === 0) {
+        entriesBody.innerHTML = '<tr><td colspan="5" class="empty-state">لا توجد أرقام مُلتقطة بعد.</td></tr>';
+        statCount.textContent = "0";
+        statSum.textContent = "0";
+        statAvg.textContent = "0";
+        statMinMax.textContent = "—";
+        return;
+      }
+
+      entriesBody.innerHTML = entries.map((item, idx) => `
+        <tr>
+          <td>${entries.length - idx}</td>
+          <td>${escapeHtml(item.text)}</td>
+          <td class="num-cell">
+            <input class="inline-edit" type="number" step="any" value="${item.value}" data-id="${item.id}" />
+          </td>
+          <td style="color:var(--muted); font-size:0.85rem;">${item.time}</td>
+          <td>
+            <button class="btn-outline" style="padding:4px 10px; color:var(--danger);" onclick="deleteEntry('${item.id}')">✕</button>
+          </td>
+        </tr>
+      `).join("");
+
+      // Bind inline edits
+      document.querySelectorAll(".inline-edit").forEach(input => {
+        input.addEventListener("change", (e) => {
+          const id = e.target.dataset.id;
+          const newVal = parseFloat(e.target.value);
+          if (!isNaN(newVal)) {
+            const found = entries.find(x => x.id === id);
+            if (found) {
+              found.value = newVal;
+              saveState();
+              updateStats();
+            }
+          }
+        });
+      });
+
+      updateStats();
+    }
+
+    function updateStats() {
+      const vals = entries.map(e => Number(e.value));
+      const count = vals.length;
+      const sum = vals.reduce((a, b) => a + b, 0);
+      const avg = count ? sum / count : 0;
+      const max = Math.max(...vals);
+      const min = Math.min(...vals);
+
+      statCount.textContent = count;
+      statSum.textContent = formatNum(sum);
+      statAvg.textContent = formatNum(avg);
+      statMinMax.textContent = `${formatNum(max)} / ${formatNum(min)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function addEntry(text, value) {
+      const now = new Date().toLocaleTimeString("ar-DZ", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      entries.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        text: text.trim(),
+        value: value,
+        time: now
+      });
+      saveState();
+      renderEntries();
+    }
+
+    window.deleteEntry = function(id) {
+      entries = entries.filter(e => e.id !== id);
+      saveState();
+      renderEntries();
+    };
+
+    function processText(text, autoAdd = true) {
+      const parsed = parseDarijaNumber(text);
+      liveTranscript.textContent = text;
+      if (parsed !== null) {
+        liveParsed.textContent = formatNum(parsed);
+        if (autoAdd) {
+          addEntry(text, parsed);
+          showToast(`تم التقاط الرقم: ${formatNum(parsed)}`);
+        }
+      } else {
+        liveParsed.textContent = "لم يُتعرف على رقم";
+      }
+      return parsed;
+    }
+
+    // Manual Input
+    document.getElementById("addManualBtn").addEventListener("click", () => {
+      const val = manualInput.value.trim();
+      if (!val) return;
+      const res = processText(val, true);
+      if (res !== null) manualInput.value = "";
+      else showToast("لم يتم التعرف على رقم، يمكنك إضافته للقاموس المخصص");
+    });
+
+    manualInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("addManualBtn").click();
+    });
+
+    // Quick sample chips
+    document.querySelectorAll(".chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sample = btn.dataset.sample;
+        manualInput.value = sample;
+        processText(sample, true);
+      });
+    });
+
+    // Copy all numbers
+    document.getElementById("copyAllBtn").addEventListener("click", () => {
+      if (!entries.length) return showToast("الجدول فارغ");
+      const text = entries.slice().reverse().map(e => e.value).join("\n");
+      navigator.clipboard.writeText(text).then(() => showToast("تم نسخ جميع الأرقام"));
+    });
+
+    // Export CSV (UTF-8 BOM for Arabic Excel support)
+    document.getElementById("exportCsvBtn").addEventListener("click", () => {
+      if (!entries.length) return showToast("لا توجد بيانات للتصدير");
+      const header = ["الرقم التسلسلي", "النص الأصلي", "الرقم المستخرج", "الوقت"];
+      const rows = entries.slice().reverse().map((e, i) => [
+        i + 1,
+        `"${e.text.replace(/"/g, '""')}"`,
+        e.value,
+        e.time
+      ]);
+      const csv = "\uFEFF" + [header.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `darija_numbers_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تنزيل ملف Excel (CSV)");
+    });
+
+    // Clear all
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      if (!entries.length) return;
+      if (confirm("هل أنت متأكد من مسح جميع الأرقام؟")) {
+        entries = [];
+        saveState();
+        renderEntries();
+        showToast("تم مسح الجدول");
+      }
+    });
+
+    // =========================================================================
+    // 5. Custom Dictionary UI
+    // =========================================================================
+    const customDictList = document.getElementById("customDictList");
+    function renderCustomDict() {
+      const keys = Object.keys(customDict);
+      if (!keys.length) {
+        customDictList.innerHTML = '<span style="font-size:0.86rem; color:var(--muted);">لم تضف كلمات مخصصة بعد.</span>';
+        return;
+      }
+      customDictList.innerHTML = keys.map(k => `
+        <span class="dict-tag">
+          <strong>${escapeHtml(k)}</strong> ← <span style="color:var(--primary); font-weight:800;">${customDict[k]}</span>
+          <button type="button" onclick="removeCustomWord('${escapeHtml(k)}')">✕</button>
+        </span>
+      `).join("");
+    }
+
+    window.removeCustomWord = function(word) {
+      delete customDict[word];
+      saveState();
+      renderCustomDict();
+    };
+
+    document.getElementById("addDictBtn").addEventListener("click", () => {
+      const w = normalizeText(document.getElementById("customWord").value);
+      const v = parseFloat(document.getElementById("customVal").value);
+      if (!w || isNaN(v)) return showToast("أدخل الكلمة والقيمة الرقمية");
+      customDict[w] = v;
+      saveState();
+      renderCustomDict();
+      document.getElementById("customWord").value = "";
+      document.getElementById("customVal").value = "";
+      showToast(`تمت إضافة "${w}" = ${v}`);
+    });
+
+    // =========================================================================
+    // 6. Web Speech API Voice Recognition
+    // =========================================================================
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("micBtn");
+    const langSelect = document.getElementById("langSelect");
+    const continuousToggle = document.getElementById("continuousToggle");
+    const autoAddToggle = document.getElementById("autoAddToggle");
+    const speechSupportBadge = document.getElementById("speechSupportBadge");
+
+    let recognition = null;
+    let isListening = false;
+
+    if (!SpeechRecognition) {
+      speechSupportBadge.textContent = "⚠️ متصفحك لا يدعم الالتقاط الصوتي (جرب Chrome أو Edge)";
+      micBtn.disabled = true;
+      micBtn.style.opacity = "0.5";
+    } else {
+      speechSupportBadge.textContent = "✅ الالتقاط الصوتي مدعوم";
+      recognition = new SpeechRecognition();
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("recording");
+        micBtn.textContent = "⏹️ إيقاف الالتقاط الصوتي";
+        liveTranscript.textContent = "جاري الاستماع... تكلم الآن";
+      };
+
+      recognition.onresult = (event) => {
+        let interim = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            processText(transcript, autoAddToggle.checked);
+          } else {
+            interim += transcript;
+          }
+        }
+        if (interim) {
+          liveTranscript.textContent = interim;
+          const preview = parseDarijaNumber(interim);
+          liveParsed.textContent = preview !== null ? formatNum(preview) : "...";
+        }
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          showToast("يرجى السماح بصلاحية الميكروفون في المتصفح");
+        }
+      };
+
+      recognition.onend = () => {
+        if (isListening && continuousToggle.checked) {
+          try { recognition.start(); } catch (_) {}
+        } else {
+          isListening = false;
+          micBtn.classList.remove("recording");
+          micBtn.textContent = "🎙️ ابدأ الالتقاط الصوتي";
+        }
+      };
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          isListening = false;
+          recognition.stop();
+        } else {
+          recognition.lang = langSelect.value;
+          recognition.continuous = continuousToggle.checked;
+          try { recognition.start(); } catch (_) {}
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. Theme Toggle
+    // =========================================================================
+    const themeBtn = document.getElementById("themeBtn");
+    if (localStorage.getItem("dz_theme") === "dark") {
+      document.body.classList.add("dark");
+      themeBtn.textContent = "☀️ الوضع النهاري";
+    }
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      const isDark = document.body.classList.contains("dark");
+      localStorage.setItem("dz_theme", isDark ? "dark" : "light");
+      themeBtn.textContent = isDark ? "☀️ الوضع النهاري" : "🌙 الوضع الليلي";
+    });
+
+    // Initial render
+    renderEntries();
+    renderCustomDict();
+  </script>
+</body>
+</html>
